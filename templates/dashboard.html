@@ -11,361 +11,682 @@
 
 {% block content %}
 
-<!-- ══════════ TABS ══════════ -->
-<div class="dash-tabs">
-  <button class="dash-tab active" onclick="switchTab('overview',this)">
-    <span>⬡</span><span>Overview</span>
+<!-- ══════════════════════════════════════════
+     NAVEGAÇÃO POR ABAS
+     ══════════════════════════════════════════ -->
+
+<!-- Dropdown mobile (< 480px) -->
+<select class="dash-tab-select" id="dash-tab-select"
+        aria-label="Navegar entre abas"
+        onchange="switchTabBySelect(this.value)">
+  <option value="overview">⬡ Overview</option>
+  <option value="cameras">◉ Câmeras</option>
+  <option value="areas">▦ Áreas</option>
+  <option value="recursos">◈ Recursos</option>
+  <option value="alertas">⚠ Alertas</option>
+  <option value="usuarios" id="sel-opt-usuarios" hidden>◎ Usuários</option>
+  <option value="logs"     id="sel-opt-logs"     hidden>≡ Logs</option>
+</select>
+
+<!-- Tabs desktop -->
+<nav class="dash-tabs" role="tablist" aria-label="Módulos do painel">
+
+  <button class="dash-tab active"
+          role="tab" aria-selected="true" aria-controls="panel-overview"
+          id="tab-btn-overview"
+          onclick="switchTab('overview', this)">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/>
+      <rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+    </svg>
+    <span>Overview</span>
   </button>
-  <button class="dash-tab" onclick="switchTab('cameras',this)">
-    <span>◉</span><span>Câmeras</span>
-    <span class="tab-badge info" id="badge-cameras">—</span>
+
+  <button class="dash-tab"
+          role="tab" aria-selected="false" aria-controls="panel-cameras"
+          id="tab-btn-cameras"
+          onclick="switchTab('cameras', this)">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <circle cx="8" cy="8" r="3" fill="currentColor" stroke="none"/>
+      <circle cx="8" cy="8" r="6.5"/>
+    </svg>
+    <span>Câmeras</span>
+    <span class="tab-badge tab-badge--info" id="badge-cameras"
+          aria-live="polite" aria-label="câmeras online">—</span>
   </button>
-  <button class="dash-tab" onclick="switchTab('areas',this)">
-    <span>▦</span><span>Áreas</span>
+
+  <button class="dash-tab"
+          role="tab" aria-selected="false" aria-controls="panel-areas"
+          id="tab-btn-areas"
+          onclick="switchTab('areas', this)">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+      <rect x="1" y="1" width="6" height="6" rx="1"/>
+      <rect x="9" y="1" width="6" height="6" rx="1"/>
+      <rect x="1" y="9" width="6" height="6" rx="1"/>
+      <rect x="9" y="9" width="6" height="6" rx="1"/>
+    </svg>
+    <span>Áreas</span>
   </button>
-  <button class="dash-tab" onclick="switchTab('recursos',this)">
-    <span>◈</span><span>Recursos</span>
+
+  <button class="dash-tab"
+          role="tab" aria-selected="false" aria-controls="panel-recursos"
+          id="tab-btn-recursos"
+          onclick="switchTab('recursos', this)">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+      <polygon points="8,1 15,5 15,11 8,15 1,11 1,5"/>
+      <circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/>
+    </svg>
+    <span>Recursos</span>
   </button>
-  <button class="dash-tab" onclick="switchTab('alertas',this)">
-    <span>⚠</span><span>Alertas</span>
-    <span class="tab-badge alerta" id="badge-alertas">0</span>
+
+  <button class="dash-tab"
+          role="tab" aria-selected="false" aria-controls="panel-alertas"
+          id="tab-btn-alertas"
+          onclick="switchTab('alertas', this)">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+      <path d="M8 1l7 13H1z"/>
+      <line x1="8" y1="6" x2="8" y2="10"/>
+      <circle cx="8" cy="12" r=".8" fill="currentColor" stroke="none"/>
+    </svg>
+    <span>Alertas</span>
+    <span class="tab-badge tab-badge--alerta" id="badge-alertas"
+          aria-live="polite" aria-label="alertas ativos" data-count="0">0</span>
   </button>
-  <button class="dash-tab" id="tab-usuarios" style="display:none" onclick="switchTab('usuarios',this)">
-    <span>◎</span><span>Usuários</span>
+
+  <button class="dash-tab" hidden
+          role="tab" aria-selected="false" aria-controls="panel-usuarios"
+          id="tab-btn-usuarios"
+          onclick="switchTab('usuarios', this)">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+      <circle cx="8" cy="5" r="3"/>
+      <path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+    </svg>
+    <span>Usuários</span>
   </button>
-  <button class="dash-tab" id="tab-logs" style="display:none" onclick="switchTab('logs',this)">
-    <span>≡</span><span>Logs</span>
+
+  <button class="dash-tab" hidden
+          role="tab" aria-selected="false" aria-controls="panel-logs"
+          id="tab-btn-logs"
+          onclick="switchTab('logs', this)">
+    <svg class="tab-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <line x1="3" y1="4"  x2="13" y2="4"/>
+      <line x1="3" y1="8"  x2="13" y2="8"/>
+      <line x1="3" y1="12" x2="9"  y2="12"/>
+    </svg>
+    <span>Logs</span>
   </button>
-</div>
+
+</nav>
 
 
 <!-- ══════════════════════════════════════════
      ABA 1 — OVERVIEW
      ══════════════════════════════════════════ -->
-<div class="dash-panel active" id="panel-overview">
+<section class="dash-panel active" id="panel-overview"
+         role="tabpanel" aria-labelledby="tab-btn-overview">
 
-  <!-- Métricas top -->
+  <!-- Métricas rápidas -->
   <div class="ov-metrics">
-    <div class="ov-metric blue" onclick="switchTabByName('cameras')">
-      <div class="ov-m-label">Câmeras Online</div>
-      <div class="ov-m-value blue" id="ov-cam-online">—</div>
-      <div class="ov-m-sub">de <span id="ov-cam-total">—</span> câmeras</div>
-    </div>
-    <div class="ov-metric gold" onclick="switchTabByName('alertas')">
-      <div class="ov-m-label">Alertas Ativos</div>
-      <div class="ov-m-value gold" id="ov-alertas">—</div>
-      <div class="ov-m-sub">pendentes de resolução</div>
-    </div>
-    <div class="ov-metric red" onclick="switchTabByName('areas')">
-      <div class="ov-m-label">Acessos Negados</div>
-      <div class="ov-m-value red" id="ov-negados">—</div>
-      <div class="ov-m-sub">tentativas bloqueadas</div>
-    </div>
-    <div class="ov-metric green" onclick="switchTabByName('recursos')">
-      <div class="ov-m-label">Recursos Críticos</div>
-      <div class="ov-m-value green" id="ov-rec-criticos">—</div>
-      <div class="ov-m-sub">em manutenção / crítico</div>
-    </div>
-  </div>
+
+    <button class="ov-metric ov-metric--blue"
+            onclick="switchTabByName('cameras')"
+            aria-label="Ver câmeras online">
+      <svg class="ov-metric__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+        <circle cx="10" cy="10" r="4" fill="currentColor" stroke="none"/>
+        <circle cx="10" cy="10" r="8.5"/>
+      </svg>
+      <span class="ov-metric__label">Câmeras Online</span>
+      <span class="ov-metric__value ov-metric__value--blue" id="ov-cam-online">—</span>
+      <span class="ov-metric__sub">de <span id="ov-cam-total">—</span> câmeras</span>
+    </button>
+
+    <button class="ov-metric ov-metric--gold"
+            onclick="switchTabByName('alertas')"
+            aria-label="Ver alertas ativos">
+      <svg class="ov-metric__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+        <path d="M10 2l8 15H2z"/>
+        <line x1="10" y1="8" x2="10" y2="13"/>
+        <circle cx="10" cy="15.5" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="ov-metric__label">Alertas Ativos</span>
+      <span class="ov-metric__value ov-metric__value--gold" id="ov-alertas">—</span>
+      <span class="ov-metric__sub">pendentes de resolução</span>
+    </button>
+
+    <button class="ov-metric ov-metric--red"
+            onclick="switchTabByName('areas')"
+            aria-label="Ver acessos negados">
+      <svg class="ov-metric__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+        <circle cx="10" cy="10" r="8.5"/>
+        <line x1="4" y1="4" x2="16" y2="16"/>
+      </svg>
+      <span class="ov-metric__label">Acessos Negados</span>
+      <span class="ov-metric__value ov-metric__value--red" id="ov-negados">—</span>
+      <span class="ov-metric__sub">tentativas bloqueadas</span>
+    </button>
+
+    <button class="ov-metric ov-metric--green"
+            onclick="switchTabByName('recursos')"
+            aria-label="Ver recursos críticos">
+      <svg class="ov-metric__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+        <polygon points="10,2 18,7 18,13 10,18 2,13 2,7"/>
+        <circle cx="10" cy="10" r="2.5" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="ov-metric__label">Recursos Críticos</span>
+      <span class="ov-metric__value ov-metric__value--green" id="ov-rec-criticos">—</span>
+      <span class="ov-metric__sub">em manutenção / crítico</span>
+    </button>
+
+  </div><!-- /ov-metrics -->
 
   <!-- Grid principal -->
   <div class="ov-grid">
 
-    <!-- ESQUERDA -->
-    <div class="ov-left">
+    <!-- COLUNA ESQUERDA -->
+    <aside class="ov-col ov-col--left">
+
       <div class="corp-panel">
-        <div class="panel-header" style="padding:10px 14px">
+        <div class="panel-header">
           <span class="panel-title">RADAR</span>
         </div>
-        <div style="display:flex;align-items:center;justify-content:center;padding:10px">
-          <canvas id="radar-canvas" width="182" height="182"></canvas>
+        <div class="panel-body panel-body--center">
+          <canvas id="radar-canvas" width="182" height="182"
+                  aria-label="Gráfico radar de status do sistema" role="img"></canvas>
         </div>
       </div>
 
-      <div class="corp-panel" style="flex:1;overflow:hidden">
-        <div class="panel-header" style="padding:10px 14px">
+      <div class="corp-panel corp-panel--grow">
+        <div class="panel-header">
           <span class="panel-title">INVENTÁRIO</span>
         </div>
-        <div class="ov-inv-body inv-list" id="inv-list">
-          <div class="empty-state" style="padding:20px"><span>Carregando...</span></div>
+        <div class="panel-body panel-body--scroll" id="inv-list" aria-live="polite">
+          <div class="empty-state"><span>Carregando…</span></div>
         </div>
       </div>
 
       <div class="corp-panel">
-        <div class="panel-header" style="padding:10px 14px">
+        <div class="panel-header">
           <span class="panel-title">FROTA</span>
         </div>
-        <div class="ov-veh-body veh-stats" id="veh-stats">
-          <div class="empty-state" style="padding:12px"><span>Carregando...</span></div>
+        <div class="panel-body" id="veh-stats" aria-live="polite">
+          <div class="empty-state"><span>Carregando…</span></div>
         </div>
       </div>
-    </div>
 
-    <!-- CENTRO -->
-    <div class="ov-center">
-      <div class="corp-panel" style="flex:1;overflow:hidden">
-        <div class="panel-header" style="padding:10px 14px">
+    </aside>
+
+    <!-- COLUNA CENTRO -->
+    <div class="ov-col ov-col--center">
+
+      <div class="corp-panel corp-panel--grow">
+        <div class="panel-header">
           <span class="panel-title">LOG DO SISTEMA</span>
+          <span class="panel-live-dot" aria-label="Atualizando ao vivo" title="Ao vivo"></span>
         </div>
-        <div class="ov-log-body log-body" id="log-body">
-          <div class="empty-state"><span>Carregando...</span></div>
+        <div class="panel-body panel-body--scroll log-body"
+             id="log-body" aria-live="polite" aria-atomic="false">
+          <div class="empty-state"><span>Carregando…</span></div>
         </div>
       </div>
+
       <div class="corp-panel">
-        <div class="panel-header" style="padding:8px 14px">
-          <span class="panel-title" style="font-size:9px;letter-spacing:2px">ATIVIDADE — ÚLTIMAS 24H</span>
+        <div class="panel-header">
+          <span class="panel-title">ATIVIDADE — ÚLTIMAS 24H</span>
         </div>
-        <div class="ov-chart-wrap">
-          <canvas id="main-chart" height="60" style="display:block;width:100%"></canvas>
+        <div class="panel-body panel-body--chart">
+          <canvas id="main-chart"
+                  aria-label="Gráfico de atividade nas últimas 24 horas" role="img"></canvas>
         </div>
       </div>
+
     </div>
 
-    <!-- CENTRO INFERIOR -->
-    <div class="ov-center-bot corp-panel">
-      <div class="panel-header" style="padding:10px 14px">
+    <!-- LINHA CENTRO-INFERIOR -->
+    <div class="corp-panel ov-col--center-bot">
+      <div class="panel-header">
         <span class="panel-title">ACESSOS RECENTES</span>
       </div>
-      <div class="ov-missions-body" id="missions-body">
-        <div class="empty-state"><span>Carregando...</span></div>
+      <div class="panel-body panel-body--scroll" id="missions-body" aria-live="polite">
+        <div class="empty-state"><span>Carregando…</span></div>
       </div>
     </div>
 
-    <!-- DIREITA -->
-    <div class="ov-right">
-      <div class="corp-panel" style="flex:1;overflow:hidden">
-        <div class="panel-header" style="padding:10px 14px">
+    <!-- COLUNA DIREITA -->
+    <aside class="ov-col ov-col--right">
+
+      <div class="corp-panel corp-panel--grow">
+        <div class="panel-header">
           <span class="panel-title">AMEAÇAS ATIVAS</span>
+          <span class="panel-live-dot" aria-label="Atualizando ao vivo" title="Ao vivo"></span>
         </div>
-        <div class="ov-threats-body threats-body" id="threats-body">
-          <div class="empty-state"><span>Carregando...</span></div>
+        <div class="panel-body panel-body--scroll threats-body"
+             id="threats-body" aria-live="polite">
+          <div class="empty-state"><span>Carregando…</span></div>
         </div>
       </div>
+
       <div class="corp-panel">
-        <div class="panel-header" style="padding:10px 14px">
+        <div class="panel-header">
           <span class="panel-title">COMUNICAÇÕES</span>
         </div>
-        <div class="ov-comms-body comms-body" id="comms-body">
-          <div class="empty-state"><span>Carregando...</span></div>
+        <div class="panel-body comms-body" id="comms-body" aria-live="polite">
+          <div class="empty-state"><span>Carregando…</span></div>
         </div>
       </div>
+
       <div class="corp-panel">
-        <div class="panel-header" style="padding:10px 14px">
+        <div class="panel-header">
           <span class="panel-title">MAPA — GOTHAM</span>
         </div>
-        <canvas id="gotham-canvas" height="128" style="display:block;width:100%"></canvas>
+        <div class="panel-body panel-body--map">
+          <canvas id="gotham-canvas"
+                  aria-label="Mapa de Gotham City" role="img"></canvas>
+        </div>
       </div>
-    </div>
+
+    </aside>
 
   </div><!-- /ov-grid -->
-</div>
+
+</section>
 
 
 <!-- ══════════════════════════════════════════
      ABA 2 — CÂMERAS
      ══════════════════════════════════════════ -->
-<div class="dash-panel" id="panel-cameras">
+<section class="dash-panel" id="panel-cameras"
+         role="tabpanel" aria-labelledby="tab-btn-cameras" hidden>
 
   <div class="summary-cards">
-    <div class="s-card green"><div class="sc-label">Online</div><div class="sc-value green" id="c-online">—</div><div class="sc-sub">câmeras ativas</div></div>
-    <div class="s-card red"><div class="sc-label">Offline</div><div class="sc-value red" id="c-offline">—</div><div class="sc-sub">sem sinal</div></div>
-    <div class="s-card gold"><div class="sc-label">Manutenção</div><div class="sc-value gold" id="c-manut">—</div><div class="sc-sub">em serviço</div></div>
-    <div class="s-card blue"><div class="sc-label">Total</div><div class="sc-value blue" id="c-total">—</div><div class="sc-sub">cadastradas</div></div>
+    <div class="s-card s-card--green">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <circle cx="10" cy="10" r="4" fill="currentColor" stroke="none"/>
+        <circle cx="10" cy="10" r="8.5"/>
+      </svg>
+      <span class="sc-label">Online</span>
+      <span class="sc-value sc-value--green" id="c-online">—</span>
+      <span class="sc-sub">câmeras ativas</span>
+    </div>
+    <div class="s-card s-card--red">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <circle cx="10" cy="10" r="8.5"/>
+        <line x1="5" y1="5" x2="15" y2="15"/>
+      </svg>
+      <span class="sc-label">Offline</span>
+      <span class="sc-value sc-value--red" id="c-offline">—</span>
+      <span class="sc-sub">sem sinal</span>
+    </div>
+    <div class="s-card s-card--gold">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <path d="M10 3v14M3 10h14"/>
+      </svg>
+      <span class="sc-label">Manutenção</span>
+      <span class="sc-value sc-value--gold" id="c-manut">—</span>
+      <span class="sc-sub">em serviço</span>
+    </div>
+    <div class="s-card s-card--blue">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <rect x="2" y="5" width="16" height="10" rx="2"/>
+        <circle cx="10" cy="10" r="2.5"/>
+      </svg>
+      <span class="sc-label">Total</span>
+      <span class="sc-value sc-value--blue" id="c-total">—</span>
+      <span class="sc-sub">cadastradas</span>
+    </div>
   </div>
 
   <div class="corp-panel">
     <div class="panel-header">
-      <div class="panel-title-wrap">
+      <div class="panel-title-group">
         <span class="panel-title">FEEDS DE CÂMERAS</span>
-        <span class="panel-count" id="cam-count">0</span>
+        <span class="panel-count" id="cam-count" aria-live="polite">0</span>
       </div>
       <div class="panel-actions">
         <div class="search-wrap">
-          <span class="search-icon">⌕</span>
-          <input class="search-input" id="cam-search" placeholder="Buscar câmera..." oninput="filtrarCameras()">
+          <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <circle cx="6.5" cy="6.5" r="5"/>
+            <line x1="10.5" y1="10.5" x2="14" y2="14"/>
+          </svg>
+          <input class="search-input" id="cam-search"
+                 type="search" placeholder="Buscar câmera…"
+                 aria-label="Buscar câmera"
+                 oninput="filtrarCameras()">
         </div>
-        <select class="filter-select" id="cam-filter-status" onchange="filtrarCameras()">
+        <select class="filter-select" id="cam-filter-status"
+                aria-label="Filtrar por status"
+                onchange="filtrarCameras()">
           <option value="">Todos os status</option>
           <option value="online">Online</option>
           <option value="offline">Offline</option>
           <option value="manutencao">Manutenção</option>
         </select>
-        <select class="filter-select" id="cam-filter-acesso" onchange="filtrarCameras()">
+        <select class="filter-select" id="cam-filter-acesso"
+                aria-label="Filtrar por nível de acesso"
+                onchange="filtrarCameras()">
           <option value="">Todos os níveis</option>
           <option value="operador">Operador+</option>
           <option value="funcionario">Funcionário+</option>
           <option value="gerente">Gerente+</option>
           <option value="admin">Admin</option>
         </select>
-        <a href="/cameras/editar" class="btn btn-ghost btn-sm" id="btn-gerenciar-cameras" style="display:none">✎ Gerenciar</a>
+        <a href="/cameras/editar" class="btn btn-ghost btn-sm"
+           id="btn-gerenciar-cameras" hidden
+           aria-label="Gerenciar câmeras">
+          <svg viewBox="0 0 16 16" width="12" fill="currentColor" aria-hidden="true"><path d="M12 2l2 2-9 9-3 1 1-3z"/></svg>
+          Gerenciar
+        </a>
       </div>
     </div>
-    <div style="padding:16px">
-      <div class="cameras-grid" id="cameras-grid">
-        <div class="empty-state" style="grid-column:1/-1">
-          <div class="empty-state-icon">◉</div><span>Carregando câmeras...</span>
+
+    <div class="panel-body">
+      <div class="cameras-grid" id="cameras-grid" aria-live="polite">
+        <div class="empty-state empty-state--full">
+          <svg class="empty-state__icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <circle cx="20" cy="20" r="10"/>
+            <circle cx="20" cy="20" r="4" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>Carregando câmeras…</span>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Modal câmera -->
-  <div class="modal-overlay" id="modal-camera" style="display:none">
-    <div class="modal-box wide" style="position:relative;max-width:640px">
-      <button class="modal-close" onclick="fecharModal('modal-camera')">✕</button>
+  <div class="modal-overlay" id="modal-camera"
+       role="dialog" aria-modal="true" aria-labelledby="modal-camera-title" hidden>
+    <div class="modal-box modal-box--wide">
+      <button class="modal-close" onclick="fecharModal('modal-camera')" aria-label="Fechar modal">
+        <svg viewBox="0 0 16 16" width="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="2" y1="2" x2="14" y2="14"/>
+          <line x1="14" y1="2" x2="2" y2="14"/>
+        </svg>
+      </button>
       <div id="modal-cam-content"></div>
     </div>
   </div>
 
-</div>
+</section>
 
 
 <!-- ══════════════════════════════════════════
      ABA 3 — ÁREAS
      ══════════════════════════════════════════ -->
-<div class="dash-panel" id="panel-areas">
+<section class="dash-panel" id="panel-areas"
+         role="tabpanel" aria-labelledby="tab-btn-areas" hidden>
 
   <div class="summary-cards">
-    <div class="s-card blue"><div class="sc-label">Total de Áreas</div><div class="sc-value blue" id="a-total">—</div><div class="sc-sub">zonas cadastradas</div></div>
-    <div class="s-card green"><div class="sc-label">Com Acesso</div><div class="sc-value green" id="a-acesso">—</div><div class="sc-sub">liberadas para você</div></div>
-    <div class="s-card red"><div class="sc-label">Restritas</div><div class="sc-value red" id="a-restrict">—</div><div class="sc-sub">acesso negado</div></div>
-    <div class="s-card gold"><div class="sc-label">Em Alerta</div><div class="sc-value gold" id="a-alert">—</div><div class="sc-sub">crítico / alerta</div></div>
+    <div class="s-card s-card--blue">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <rect x="2"  y="2"  width="7" height="7" rx="1"/>
+        <rect x="11" y="2"  width="7" height="7" rx="1"/>
+        <rect x="2"  y="11" width="7" height="7" rx="1"/>
+        <rect x="11" y="11" width="7" height="7" rx="1"/>
+      </svg>
+      <span class="sc-label">Total de Áreas</span>
+      <span class="sc-value sc-value--blue" id="a-total">—</span>
+      <span class="sc-sub">zonas cadastradas</span>
+    </div>
+    <div class="s-card s-card--green">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M4 10l5 5 8-8"/>
+      </svg>
+      <span class="sc-label">Com Acesso</span>
+      <span class="sc-value sc-value--green" id="a-acesso">—</span>
+      <span class="sc-sub">liberadas para você</span>
+    </div>
+    <div class="s-card s-card--red">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <circle cx="10" cy="10" r="8"/>
+        <line x1="5" y1="5" x2="15" y2="15"/>
+      </svg>
+      <span class="sc-label">Restritas</span>
+      <span class="sc-value sc-value--red" id="a-restrict">—</span>
+      <span class="sc-sub">acesso negado</span>
+    </div>
+    <div class="s-card s-card--gold">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <path d="M10 3v14M3 10h14"/>
+      </svg>
+      <span class="sc-label">Em Alerta</span>
+      <span class="sc-value sc-value--gold" id="a-alert">—</span>
+      <span class="sc-sub">crítico / alerta</span>
+    </div>
   </div>
 
   <div class="corp-panel">
     <div class="panel-header">
-      <div class="panel-title-wrap">
+      <div class="panel-title-group">
         <span class="panel-title">MAPA DE ÁREAS</span>
-        <span class="panel-count" id="area-count">0</span>
+        <span class="panel-count" id="area-count" aria-live="polite">0</span>
       </div>
       <div class="panel-actions">
         <div class="search-wrap">
-          <span class="search-icon">⌕</span>
-          <input class="search-input" id="area-search" placeholder="Buscar área..." oninput="filtrarAreasTab()">
+          <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <circle cx="6.5" cy="6.5" r="5"/>
+            <line x1="10.5" y1="10.5" x2="14" y2="14"/>
+          </svg>
+          <input class="search-input" id="area-search"
+                 type="search" placeholder="Buscar área…"
+                 aria-label="Buscar área"
+                 oninput="filtrarAreasTab()">
         </div>
-        <select class="filter-select" id="area-filter-nivel" onchange="filtrarAreasTab()">
+        <select class="filter-select" id="area-filter-nivel"
+                aria-label="Filtrar por nível"
+                onchange="filtrarAreasTab()">
           <option value="">Todos os níveis</option>
           <option value="operador">Operador</option>
           <option value="funcionario">Funcionário</option>
           <option value="gerente">Gerente</option>
           <option value="admin">Admin</option>
         </select>
-        <select class="filter-select" id="area-filter-status" onchange="filtrarAreasTab()">
+        <select class="filter-select" id="area-filter-status"
+                aria-label="Filtrar por status"
+                onchange="filtrarAreasTab()">
           <option value="">Todos os status</option>
           <option value="normal">Normal</option>
           <option value="alerta">Alerta</option>
           <option value="critico">Crítico</option>
         </select>
-        <button class="btn btn-primary btn-sm" id="btn-nova-area" onclick="abrirFormArea()" style="display:none">+ Nova Área</button>
-        <a href="/areas/editar" class="btn btn-ghost btn-sm" id="btn-gerenciar-areas" style="display:none">✎ Gerenciar</a>
+        <button class="btn btn-primary btn-sm" id="btn-nova-area"
+                hidden onclick="abrirFormArea()">+ Nova Área</button>
+        <a href="/areas/editar" class="btn btn-ghost btn-sm"
+           id="btn-gerenciar-areas" hidden>
+          <svg viewBox="0 0 16 16" width="12" fill="currentColor" aria-hidden="true"><path d="M12 2l2 2-9 9-3 1 1-3z"/></svg>
+          Gerenciar
+        </a>
       </div>
     </div>
-    <div style="padding:16px">
-      <div class="areas-cards-grid" id="areas-grid">
-        <div class="empty-state" style="grid-column:1/-1">
-          <div class="empty-state-icon">▦</div><span>Carregando áreas...</span>
+    <div class="panel-body">
+      <div class="areas-grid" id="areas-grid" aria-live="polite">
+        <div class="empty-state empty-state--full">
+          <svg class="empty-state__icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <rect x="4"  y="4"  width="14" height="14" rx="2"/>
+            <rect x="22" y="4"  width="14" height="14" rx="2"/>
+            <rect x="4"  y="22" width="14" height="14" rx="2"/>
+            <rect x="22" y="22" width="14" height="14" rx="2"/>
+          </svg>
+          <span>Carregando áreas…</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Log de áreas (gerente+) -->
+  <!-- Registro de acessos físicos (gerente+) -->
   <div class="corp-panel" id="panel-log-areas">
     <div class="panel-header">
       <span class="panel-title">REGISTRO DE ACESSOS FÍSICOS</span>
       <div class="panel-actions">
-        <select class="filter-select" id="log-filter-area" onchange="carregarLogAreas()">
+        <select class="filter-select" id="log-filter-area"
+                aria-label="Filtrar por área"
+                onchange="carregarLogAreas()">
           <option value="">Todas as áreas</option>
         </select>
       </div>
     </div>
     <div class="corp-table-wrap">
-      <table class="corp-table">
-        <thead><tr><th>Usuário</th><th>Área</th><th>Tipo</th><th>Motivo</th><th>Data / Hora</th></tr></thead>
-        <tbody id="log-tbody">
-          <tr><td colspan="5"><div class="empty-state"><span>Carregando...</span></div></td></tr>
+      <table class="corp-table" aria-label="Registro de acessos físicos">
+        <thead>
+          <tr>
+            <th scope="col">Usuário</th>
+            <th scope="col">Área</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Motivo</th>
+            <th scope="col">Data / Hora</th>
+          </tr>
+        </thead>
+        <tbody id="log-tbody" aria-live="polite">
+          <tr><td colspan="5"><div class="empty-state"><span>Carregando…</span></div></td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- Modal área -->
-  <div class="modal-overlay" id="modal-area" style="display:none">
-    <div class="modal-box wide" style="position:relative">
-      <button class="modal-close" onclick="fecharModal('modal-area')">✕</button>
-      <div class="modal-title" id="modal-area-title">Nova Área</div>
-      <div style="margin-top:18px">
-        <div class="form-grid cols-2">
-          <div class="form-group"><label class="form-label">Código *</label><input class="form-input" id="area-f-codigo" placeholder="AREA-XX"></div>
-          <div class="form-group"><label class="form-label">Nome *</label><input class="form-input" id="area-f-nome" placeholder="Nome da área"></div>
-          <div class="form-group"><label class="form-label">Andar *</label><input class="form-input" id="area-f-andar" placeholder="Ex: 1º Andar"></div>
-          <div class="form-group"><label class="form-label">Nível de Acesso *</label>
-            <select class="form-select" id="area-f-nivel">
-              <option value="operador">Operador</option><option value="funcionario">Funcionário</option>
-              <option value="gerente">Gerente</option><option value="admin">Admin</option>
-            </select>
-          </div>
-          <div class="form-group"><label class="form-label">Status</label>
-            <select class="form-select" id="area-f-status">
-              <option value="normal">Normal</option><option value="alerta">Alerta</option><option value="critico">Crítico</option>
-            </select>
-          </div>
-          <div class="form-group span-2"><label class="form-label">Descrição</label>
-            <textarea class="form-textarea" id="area-f-desc" placeholder="Descrição opcional..."></textarea>
-          </div>
+  <!-- Modal — nova / editar área -->
+  <div class="modal-overlay" id="modal-area"
+       role="dialog" aria-modal="true" aria-labelledby="modal-area-title" hidden>
+    <div class="modal-box modal-box--wide">
+      <button class="modal-close" onclick="fecharModal('modal-area')" aria-label="Fechar modal">
+        <svg viewBox="0 0 16 16" width="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="2" y1="2" x2="14" y2="14"/>
+          <line x1="14" y1="2" x2="2" y2="14"/>
+        </svg>
+      </button>
+      <h2 class="modal-title" id="modal-area-title">Nova Área</h2>
+      <div class="form-grid form-grid--2col">
+        <div class="form-group">
+          <label class="form-label" for="area-f-codigo">Código *</label>
+          <input class="form-input" id="area-f-codigo" placeholder="AREA-XX" autocomplete="off" required>
         </div>
-        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
-          <button class="btn btn-primary" onclick="salvarArea()">Salvar</button>
-          <button class="btn btn-ghost" onclick="fecharModal('modal-area')">Cancelar</button>
+        <div class="form-group">
+          <label class="form-label" for="area-f-nome">Nome *</label>
+          <input class="form-input" id="area-f-nome" placeholder="Nome da área" required>
         </div>
+        <div class="form-group">
+          <label class="form-label" for="area-f-andar">Andar *</label>
+          <input class="form-input" id="area-f-andar" placeholder="Ex: 1º Andar" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="area-f-nivel">Nível de Acesso *</label>
+          <select class="form-select" id="area-f-nivel">
+            <option value="operador">Operador</option>
+            <option value="funcionario">Funcionário</option>
+            <option value="gerente">Gerente</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="area-f-status">Status</label>
+          <select class="form-select" id="area-f-status">
+            <option value="normal">Normal</option>
+            <option value="alerta">Alerta</option>
+            <option value="critico">Crítico</option>
+          </select>
+        </div>
+        <div class="form-group form-group--full">
+          <label class="form-label" for="area-f-desc">Descrição</label>
+          <textarea class="form-textarea" id="area-f-desc"
+                    placeholder="Descrição opcional…" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="salvarArea()">Salvar</button>
+        <button class="btn btn-ghost"   onclick="fecharModal('modal-area')">Cancelar</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal acesso -->
-  <div class="modal-overlay" id="modal-acesso" style="display:none">
-    <div class="modal-box" style="position:relative">
-      <button class="modal-close" onclick="fecharModal('modal-acesso')">✕</button>
-      <div class="modal-icon">▦</div>
-      <div class="modal-title" id="acesso-titulo">Solicitar Acesso</div>
-      <div class="modal-body" id="acesso-corpo">—</div>
+  <!-- Modal — confirmar acesso à área -->
+  <div class="modal-overlay" id="modal-acesso"
+       role="dialog" aria-modal="true" aria-labelledby="acesso-titulo" hidden>
+    <div class="modal-box">
+      <button class="modal-close" onclick="fecharModal('modal-acesso')" aria-label="Fechar modal">
+        <svg viewBox="0 0 16 16" width="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="2" y1="2" x2="14" y2="14"/>
+          <line x1="14" y1="2" x2="2" y2="14"/>
+        </svg>
+      </button>
+      <div class="modal-icon" aria-hidden="true">▦</div>
+      <h2 class="modal-title" id="acesso-titulo">Solicitar Acesso</h2>
+      <p class="modal-body" id="acesso-corpo">—</p>
       <div class="modal-actions">
         <button class="btn btn-primary" id="acesso-btn-confirmar">Confirmar Entrada</button>
-        <button class="btn btn-ghost" onclick="fecharModal('modal-acesso')">Cancelar</button>
+        <button class="btn btn-ghost"   onclick="fecharModal('modal-acesso')">Cancelar</button>
       </div>
     </div>
   </div>
 
-</div>
+</section>
 
 
 <!-- ══════════════════════════════════════════
      ABA 4 — RECURSOS
      ══════════════════════════════════════════ -->
-<div class="dash-panel" id="panel-recursos">
+<section class="dash-panel" id="panel-recursos"
+         role="tabpanel" aria-labelledby="tab-btn-recursos" hidden>
 
   <div class="summary-cards">
-    <div class="s-card blue"><div class="sc-label">Veículos</div><div class="sc-value blue" id="cnt-veiculo">—</div><div class="sc-sub"><span id="cnt-veiculo-critico" style="color:var(--red)">0</span> críticos</div></div>
-    <div class="s-card gold"><div class="sc-label">Equipamentos</div><div class="sc-value gold" id="cnt-equipamento">—</div><div class="sc-sub"><span id="cnt-equipamento-critico" style="color:var(--red)">0</span> críticos</div></div>
-    <div class="s-card cyan"><div class="sc-label">Dispositivos</div><div class="sc-value cyan" id="cnt-dispositivo">—</div><div class="sc-sub"><span id="cnt-dispositivo-critico" style="color:var(--red)">0</span> críticos</div></div>
-    <div class="s-card green"><div class="sc-label">Total</div><div class="sc-value green" id="cnt-recursos-total">—</div><div class="sc-sub">recursos cadastrados</div></div>
+    <div class="s-card s-card--blue">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <rect x="2" y="8" width="16" height="8" rx="2"/>
+        <path d="M5 8V6a5 5 0 0110 0v2"/>
+      </svg>
+      <span class="sc-label">Veículos</span>
+      <span class="sc-value sc-value--blue" id="cnt-veiculo">—</span>
+      <span class="sc-sub"><span id="cnt-veiculo-critico" class="text-danger">0</span> críticos</span>
+    </div>
+    <div class="s-card s-card--gold">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <polygon points="10,2 18,7 18,13 10,18 2,13 2,7"/>
+      </svg>
+      <span class="sc-label">Equipamentos</span>
+      <span class="sc-value sc-value--gold" id="cnt-equipamento">—</span>
+      <span class="sc-sub"><span id="cnt-equipamento-critico" class="text-danger">0</span> críticos</span>
+    </div>
+    <div class="s-card s-card--cyan">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <rect x="3" y="3" width="14" height="14" rx="2"/>
+        <line x1="8" y1="10" x2="12" y2="10"/>
+        <line x1="10" y1="8" x2="10" y2="12"/>
+      </svg>
+      <span class="sc-label">Dispositivos</span>
+      <span class="sc-value sc-value--cyan" id="cnt-dispositivo">—</span>
+      <span class="sc-sub"><span id="cnt-dispositivo-critico" class="text-danger">0</span> críticos</span>
+    </div>
+    <div class="s-card s-card--green">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <path d="M10 2l8 5v6l-8 5-8-5V7z"/>
+      </svg>
+      <span class="sc-label">Total</span>
+      <span class="sc-value sc-value--green" id="cnt-recursos-total">—</span>
+      <span class="sc-sub">recursos cadastrados</span>
+    </div>
   </div>
 
   <div class="corp-panel">
     <div class="panel-header">
-      <div class="panel-title-wrap"><span class="panel-title">INVENTÁRIO DE RECURSOS</span></div>
+      <span class="panel-title">INVENTÁRIO DE RECURSOS</span>
       <div class="panel-actions">
         <div class="search-wrap">
-          <span class="search-icon">⌕</span>
-          <input class="search-input" id="busca-recurso" placeholder="Buscar recurso..." oninput="buscar()">
+          <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <circle cx="6.5" cy="6.5" r="5"/>
+            <line x1="10.5" y1="10.5" x2="14" y2="14"/>
+          </svg>
+          <input class="search-input" id="busca-recurso"
+                 type="search" placeholder="Buscar recurso…"
+                 aria-label="Buscar recurso"
+                 oninput="buscar()">
         </div>
-        <select class="filter-select" id="filtro-tipo" onchange="filtrar()">
+        <select class="filter-select" id="filtro-tipo"
+                aria-label="Filtrar por tipo"
+                onchange="filtrar()">
           <option value="">Todos os tipos</option>
           <option value="veiculo">Veículos</option>
           <option value="equipamento">Equipamentos</option>
           <option value="dispositivo">Dispositivos</option>
         </select>
-        <select class="filter-select" id="filtro-status" onchange="filtrar()">
+        <select class="filter-select" id="filtro-status"
+                aria-label="Filtrar por status"
+                onchange="filtrar()">
           <option value="">Todos os status</option>
           <option value="disponivel">Disponível</option>
           <option value="operacional">Operacional</option>
@@ -374,201 +695,378 @@
           <option value="critico">Crítico</option>
         </select>
         <button class="btn btn-primary btn-sm" onclick="abrirCriar()">+ Novo Recurso</button>
-        <a href="/recursos/editar" class="btn btn-ghost btn-sm" id="btn-gerenciar-recursos" style="display:none">✎ Gerenciar</a>
+        <a href="/recursos/editar" class="btn btn-ghost btn-sm"
+           id="btn-gerenciar-recursos" hidden>
+          <svg viewBox="0 0 16 16" width="12" fill="currentColor" aria-hidden="true"><path d="M12 2l2 2-9 9-3 1 1-3z"/></svg>
+          Gerenciar
+        </a>
       </div>
     </div>
     <div class="corp-table-wrap">
-      <table class="corp-table">
-        <thead><tr><th>Código</th><th>Nome</th><th>Tipo</th><th>Subtipo</th><th>Status</th><th>Localização</th><th>Responsável</th><th>Ações</th></tr></thead>
-        <tbody id="recursos-tabela">
-          <tr><td colspan="8"><div class="empty-state"><span>Carregando...</span></div></td></tr>
+      <table class="corp-table" aria-label="Inventário de recursos">
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Nome</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Subtipo</th>
+            <th scope="col">Status</th>
+            <th scope="col">Localização</th>
+            <th scope="col">Responsável</th>
+            <th scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="recursos-tabela" aria-live="polite">
+          <tr><td colspan="8"><div class="empty-state"><span>Carregando…</span></div></td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- Modal recurso -->
-  <div class="modal-overlay" id="modal-recurso" style="display:none">
-    <div class="modal-box wide" style="position:relative">
-      <button class="modal-close" onclick="fecharModal('modal-recurso')">✕</button>
-      <div class="modal-title" id="modal-titulo">Novo Recurso</div>
-      <form id="form-recurso" onsubmit="return false" style="margin-top:18px">
-        <div class="form-grid cols-2">
-          <div class="form-group"><label class="form-label">Código *</label><input class="form-input" id="campo-codigo" placeholder="REC-XX"></div>
-          <div class="form-group"><label class="form-label">Nome *</label><input class="form-input" id="campo-nome" placeholder="Nome do recurso"></div>
-          <div class="form-group"><label class="form-label">Tipo *</label>
-            <select class="form-select" id="campo-tipo">
-              <option value="veiculo">Veículo</option><option value="equipamento">Equipamento</option><option value="dispositivo">Dispositivo</option>
-            </select>
-          </div>
-          <div class="form-group"><label class="form-label">Subtipo</label><input class="form-input" id="campo-subtipo" placeholder="Ex: blindado, eletrônico"></div>
-          <div class="form-group"><label class="form-label">Status</label>
-            <select class="form-select" id="campo-status">
-              <option value="disponivel">Disponível</option><option value="operacional">Operacional</option>
-              <option value="standby">Standby</option><option value="manutencao">Manutenção</option><option value="critico">Crítico</option>
-            </select>
-          </div>
-          <div class="form-group"><label class="form-label">Localização</label><input class="form-input" id="campo-localizacao" placeholder="Ex: Hangar, Arsenal"></div>
-          <div class="form-group"><label class="form-label">Responsável</label><input class="form-input" id="campo-responsavel" placeholder="Nome do responsável"></div>
-          <div class="form-group span-2"><label class="form-label">Descrição</label><textarea class="form-textarea" id="campo-descricao" placeholder="Descrição opcional..."></textarea></div>
+  <!-- Modal — recurso -->
+  <div class="modal-overlay" id="modal-recurso"
+       role="dialog" aria-modal="true" aria-labelledby="modal-titulo-recurso" hidden>
+    <div class="modal-box modal-box--wide">
+      <button class="modal-close" onclick="fecharModal('modal-recurso')" aria-label="Fechar modal">
+        <svg viewBox="0 0 16 16" width="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="2" y1="2" x2="14" y2="14"/>
+          <line x1="14" y1="2" x2="2" y2="14"/>
+        </svg>
+      </button>
+      <h2 class="modal-title" id="modal-titulo-recurso">Novo Recurso</h2>
+      <div class="form-grid form-grid--2col">
+        <div class="form-group">
+          <label class="form-label" for="campo-codigo">Código *</label>
+          <input class="form-input" id="campo-codigo" placeholder="REC-XX" autocomplete="off" required>
         </div>
-        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
-          <button class="btn btn-primary" onclick="salvarRecurso()">Salvar</button>
-          <button class="btn btn-ghost" onclick="fecharModal('modal-recurso')">Cancelar</button>
+        <div class="form-group">
+          <label class="form-label" for="campo-nome">Nome *</label>
+          <input class="form-input" id="campo-nome" placeholder="Nome do recurso" required>
         </div>
-      </form>
+        <div class="form-group">
+          <label class="form-label" for="campo-tipo">Tipo *</label>
+          <select class="form-select" id="campo-tipo">
+            <option value="veiculo">Veículo</option>
+            <option value="equipamento">Equipamento</option>
+            <option value="dispositivo">Dispositivo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="campo-subtipo">Subtipo</label>
+          <input class="form-input" id="campo-subtipo" placeholder="Ex: blindado, eletrônico">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="campo-status">Status</label>
+          <select class="form-select" id="campo-status">
+            <option value="disponivel">Disponível</option>
+            <option value="operacional">Operacional</option>
+            <option value="standby">Standby</option>
+            <option value="manutencao">Manutenção</option>
+            <option value="critico">Crítico</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="campo-localizacao">Localização</label>
+          <input class="form-input" id="campo-localizacao" placeholder="Ex: Hangar, Arsenal">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="campo-responsavel">Responsável</label>
+          <input class="form-input" id="campo-responsavel" placeholder="Nome do responsável">
+        </div>
+        <div class="form-group form-group--full">
+          <label class="form-label" for="campo-descricao">Descrição</label>
+          <textarea class="form-textarea" id="campo-descricao"
+                    placeholder="Descrição opcional…" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="salvarRecurso()">Salvar</button>
+        <button class="btn btn-ghost"   onclick="fecharModal('modal-recurso')">Cancelar</button>
+      </div>
     </div>
   </div>
 
-</div>
+</section>
 
 
 <!-- ══════════════════════════════════════════
      ABA 5 — ALERTAS
      ══════════════════════════════════════════ -->
-<div class="dash-panel" id="panel-alertas">
+<section class="dash-panel" id="panel-alertas"
+         role="tabpanel" aria-labelledby="tab-btn-alertas" hidden>
 
   <div class="corp-panel">
     <div class="panel-header">
-      <div class="panel-title-wrap">
+      <div class="panel-title-group">
         <span class="panel-title">CENTRAL DE ALERTAS</span>
-        <span class="panel-count" id="alerta-count">0</span>
+        <span class="panel-count" id="alerta-count" aria-live="polite">0</span>
       </div>
       <div class="panel-actions">
-        <select class="filter-select" id="filtro-nivel-alerta" onchange="renderizarAlertas()">
+        <select class="filter-select" id="filtro-nivel-alerta"
+                aria-label="Filtrar por nível"
+                onchange="renderizarAlertas()">
           <option value="">Todos os níveis</option>
           <option value="baixo">Baixo</option>
           <option value="medio">Médio</option>
           <option value="alto">Alto</option>
           <option value="critico">Crítico</option>
         </select>
-        <select class="filter-select" id="filtro-resolvido-alerta" onchange="renderizarAlertas()">
-          <option value="">Todos</option><option value="0">Ativos</option><option value="1">Resolvidos</option>
+        <select class="filter-select" id="filtro-resolvido-alerta"
+                aria-label="Filtrar por situação"
+                onchange="renderizarAlertas()">
+          <option value="">Todos</option>
+          <option value="0">Ativos</option>
+          <option value="1">Resolvidos</option>
         </select>
-        <button class="btn btn-primary btn-sm" onclick="abrirModal('modal-alerta')">+ Novo Alerta</button>
+        <button class="btn btn-primary btn-sm" onclick="abrirModal('modal-alerta')">
+          + Novo Alerta
+        </button>
       </div>
     </div>
     <div class="corp-table-wrap">
-      <table class="corp-table">
-        <thead><tr><th>Nível</th><th>Tipo</th><th>Título</th><th>Área</th><th>Criado Por</th><th>Data</th><th>Status</th><th>Ações</th></tr></thead>
-        <tbody id="alertas-tbody">
-          <tr><td colspan="8"><div class="empty-state"><span>Carregando...</span></div></td></tr>
+      <table class="corp-table" aria-label="Central de alertas">
+        <thead>
+          <tr>
+            <th scope="col">Nível</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Título</th>
+            <th scope="col">Área</th>
+            <th scope="col">Criado Por</th>
+            <th scope="col">Data</th>
+            <th scope="col">Status</th>
+            <th scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="alertas-tbody" aria-live="polite">
+          <tr><td colspan="8"><div class="empty-state"><span>Carregando…</span></div></td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- Modal alerta -->
-  <div class="modal-overlay" id="modal-alerta" style="display:none">
-    <div class="modal-box" style="position:relative">
-      <button class="modal-close" onclick="fecharModal('modal-alerta')">✕</button>
-      <div class="modal-title">Novo Alerta</div>
-      <div style="margin-top:18px">
-        <div class="form-grid">
-          <div class="form-group"><label class="form-label">Tipo *</label><input class="form-input" id="alerta-f-tipo" placeholder="Ex: Intrusão, Falha"></div>
-          <div class="form-group"><label class="form-label">Título *</label><input class="form-input" id="alerta-f-titulo" placeholder="Descrição breve"></div>
-          <div class="form-group"><label class="form-label">Nível</label>
-            <select class="form-select" id="alerta-f-nivel">
-              <option value="baixo">Baixo</option><option value="medio">Médio</option><option value="alto">Alto</option><option value="critico">Crítico</option>
-            </select>
-          </div>
-          <div class="form-group"><label class="form-label">Área (opcional)</label><input class="form-input" id="alerta-f-area" placeholder="Ex: AREA-04"></div>
-          <div class="form-group"><label class="form-label">Descrição</label><textarea class="form-textarea" id="alerta-f-desc" placeholder="Detalhes..."></textarea></div>
+  <!-- Modal — novo alerta -->
+  <div class="modal-overlay" id="modal-alerta"
+       role="dialog" aria-modal="true" aria-labelledby="modal-alerta-title" hidden>
+    <div class="modal-box">
+      <button class="modal-close" onclick="fecharModal('modal-alerta')" aria-label="Fechar modal">
+        <svg viewBox="0 0 16 16" width="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="2" y1="2" x2="14" y2="14"/>
+          <line x1="14" y1="2" x2="2" y2="14"/>
+        </svg>
+      </button>
+      <h2 class="modal-title" id="modal-alerta-title">Novo Alerta</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="alerta-f-tipo">Tipo *</label>
+          <input class="form-input" id="alerta-f-tipo" placeholder="Ex: Intrusão, Falha" required>
         </div>
-        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
-          <button class="btn btn-primary" onclick="criarAlerta()">Registrar</button>
-          <button class="btn btn-ghost" onclick="fecharModal('modal-alerta')">Cancelar</button>
+        <div class="form-group">
+          <label class="form-label" for="alerta-f-titulo">Título *</label>
+          <input class="form-input" id="alerta-f-titulo" placeholder="Descrição breve" required>
         </div>
+        <div class="form-group">
+          <label class="form-label" for="alerta-f-nivel">Nível</label>
+          <select class="form-select" id="alerta-f-nivel">
+            <option value="baixo">Baixo</option>
+            <option value="medio">Médio</option>
+            <option value="alto">Alto</option>
+            <option value="critico">Crítico</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="alerta-f-area">Área (opcional)</label>
+          <input class="form-input" id="alerta-f-area" placeholder="Ex: AREA-04">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="alerta-f-desc">Descrição</label>
+          <textarea class="form-textarea" id="alerta-f-desc"
+                    placeholder="Detalhes…" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="criarAlerta()">Registrar</button>
+        <button class="btn btn-ghost"   onclick="fecharModal('modal-alerta')">Cancelar</button>
       </div>
     </div>
   </div>
 
-</div>
+</section>
 
 
 <!-- ══════════════════════════════════════════
      ABA 6 — USUÁRIOS (admin)
      ══════════════════════════════════════════ -->
-<div class="dash-panel" id="panel-usuarios">
+<section class="dash-panel" id="panel-usuarios"
+         role="tabpanel" aria-labelledby="tab-btn-usuarios" hidden>
 
   <div class="summary-cards">
-    <div class="s-card blue"><div class="sc-label">Total</div><div class="sc-value blue" id="cnt-total-usuarios">—</div><div class="sc-sub">usuários</div></div>
-    <div class="s-card green"><div class="sc-label">Ativos</div><div class="sc-value green" id="cnt-ativos">—</div><div class="sc-sub">com acesso</div></div>
-    <div class="s-card red"><div class="sc-label">Admin</div><div class="sc-value red" id="cnt-admin">—</div><div class="sc-sub">nível administrador</div></div>
-    <div class="s-card gold"><div class="sc-label">Gerentes</div><div class="sc-value gold" id="cnt-gerente">—</div><div class="sc-sub">nível gerencial</div></div>
+    <div class="s-card s-card--blue">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <circle cx="10" cy="7" r="4"/>
+        <path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7"/>
+      </svg>
+      <span class="sc-label">Total</span>
+      <span class="sc-value sc-value--blue" id="cnt-total-usuarios">—</span>
+      <span class="sc-sub">usuários</span>
+    </div>
+    <div class="s-card s-card--green">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M4 10l5 5 8-8"/>
+      </svg>
+      <span class="sc-label">Ativos</span>
+      <span class="sc-value sc-value--green" id="cnt-ativos">—</span>
+      <span class="sc-sub">com acesso</span>
+    </div>
+    <div class="s-card s-card--red">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <polygon points="10,2 18,8 15,18 5,18 2,8"/>
+        <line x1="10" y1="7" x2="10" y2="12"/>
+        <circle cx="10" cy="14.5" r=".8" fill="currentColor" stroke="none"/>
+      </svg>
+      <span class="sc-label">Admin</span>
+      <span class="sc-value sc-value--red" id="cnt-admin">—</span>
+      <span class="sc-sub">nível administrador</span>
+    </div>
+    <div class="s-card s-card--gold">
+      <svg class="s-card__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <path d="M10 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L10 14.4l-4.8 2.5.9-5.4L2.2 7.7l5.4-.8z"/>
+      </svg>
+      <span class="sc-label">Gerentes</span>
+      <span class="sc-value sc-value--gold" id="cnt-gerente">—</span>
+      <span class="sc-sub">nível gerencial</span>
+    </div>
   </div>
 
   <div class="corp-panel">
     <div class="panel-header">
-      <div class="panel-title-wrap"><span class="panel-title">GESTÃO DE USUÁRIOS</span></div>
+      <span class="panel-title">GESTÃO DE USUÁRIOS</span>
       <div class="panel-actions">
         <div class="search-wrap">
-          <span class="search-icon">⌕</span>
-          <input class="search-input" id="busca-usuario" placeholder="Buscar usuário..." oninput="buscar()">
+          <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <circle cx="6.5" cy="6.5" r="5"/>
+            <line x1="10.5" y1="10.5" x2="14" y2="14"/>
+          </svg>
+          <input class="search-input" id="busca-usuario"
+                 type="search" placeholder="Buscar usuário…"
+                 aria-label="Buscar usuário"
+                 oninput="buscar()">
         </div>
-        <select class="filter-select" id="filtro-nivel-usuario" onchange="filtrar()">
+        <select class="filter-select" id="filtro-nivel-usuario"
+                aria-label="Filtrar por nível"
+                onchange="filtrar()">
           <option value="">Todos os níveis</option>
-          <option value="admin">Admin</option><option value="gerente">Gerente</option>
-          <option value="funcionario">Funcionário</option><option value="operador">Operador</option>
+          <option value="admin">Admin</option>
+          <option value="gerente">Gerente</option>
+          <option value="funcionario">Funcionário</option>
+          <option value="operador">Operador</option>
         </select>
-        <select class="filter-select" id="filtro-dept" onchange="filtrar()">
+        <select class="filter-select" id="filtro-dept"
+                aria-label="Filtrar por departamento"
+                onchange="filtrar()">
           <option value="">Todos os departamentos</option>
         </select>
         <button class="btn btn-primary btn-sm" onclick="abrirCriar()">+ Novo Usuário</button>
-        <a href="/usuarios/editar" class="btn btn-ghost btn-sm">✎ Gerenciar</a>
+        <a href="/usuarios/editar" class="btn btn-ghost btn-sm">
+          <svg viewBox="0 0 16 16" width="12" fill="currentColor" aria-hidden="true"><path d="M12 2l2 2-9 9-3 1 1-3z"/></svg>
+          Gerenciar
+        </a>
       </div>
     </div>
     <div class="corp-table-wrap">
-      <table class="corp-table">
-        <thead><tr><th>ID</th><th>Nome</th><th>Nível</th><th>Departamento</th><th>Status</th><th>Criado Em</th><th>Ações</th></tr></thead>
-        <tbody id="usuarios-tabela">
-          <tr><td colspan="7"><div class="empty-state"><span>Carregando...</span></div></td></tr>
+      <table class="corp-table" aria-label="Gestão de usuários">
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Nome</th>
+            <th scope="col">Nível</th>
+            <th scope="col">Departamento</th>
+            <th scope="col">Status</th>
+            <th scope="col">Criado Em</th>
+            <th scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="usuarios-tabela" aria-live="polite">
+          <tr><td colspan="7"><div class="empty-state"><span>Carregando…</span></div></td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- Modal usuário -->
-  <div class="modal-overlay" id="modal-usuario" style="display:none">
-    <div class="modal-box wide" style="position:relative">
-      <button class="modal-close" onclick="fecharModal('modal-usuario')">✕</button>
-      <div class="modal-title" id="modal-titulo-usuario">Novo Usuário</div>
-      <form id="form-usuario" onsubmit="return false" style="margin-top:18px">
-        <div class="form-grid cols-2">
-          <div class="form-group"><label class="form-label">ID do Usuário *</label><input class="form-input" id="u-campo-id" placeholder="Ex: joao.silva"></div>
-          <div class="form-group"><label class="form-label">Nome Completo *</label><input class="form-input" id="u-campo-nome" placeholder="Nome"></div>
-          <div class="form-group"><label class="form-label">Nível *</label>
-            <select class="form-select" id="u-campo-nivel">
-              <option value="operador">Operador</option><option value="funcionario">Funcionário</option><option value="gerente">Gerente</option><option value="admin">Admin</option>
-            </select>
-          </div>
-          <div class="form-group"><label class="form-label">Departamento *</label><input class="form-input" id="u-campo-dept" placeholder="Ex: Segurança, TI"></div>
-          <div class="form-group span-2"><label class="form-label" id="label-senha">Senha *</label><input class="form-input" id="u-campo-senha" type="password" placeholder="••••••••"></div>
+  <!-- Modal — usuário -->
+  <div class="modal-overlay" id="modal-usuario"
+       role="dialog" aria-modal="true" aria-labelledby="modal-titulo-usuario" hidden>
+    <div class="modal-box modal-box--wide">
+      <button class="modal-close" onclick="fecharModal('modal-usuario')" aria-label="Fechar modal">
+        <svg viewBox="0 0 16 16" width="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="2" y1="2" x2="14" y2="14"/>
+          <line x1="14" y1="2" x2="2" y2="14"/>
+        </svg>
+      </button>
+      <h2 class="modal-title" id="modal-titulo-usuario">Novo Usuário</h2>
+      <div class="form-grid form-grid--2col">
+        <div class="form-group">
+          <label class="form-label" for="u-campo-id">ID do Usuário *</label>
+          <input class="form-input" id="u-campo-id" placeholder="Ex: joao.silva"
+                 autocomplete="off" required>
         </div>
-        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
-          <button class="btn btn-primary" onclick="salvarUsuario()">Salvar</button>
-          <button class="btn btn-ghost" onclick="fecharModal('modal-usuario')">Cancelar</button>
+        <div class="form-group">
+          <label class="form-label" for="u-campo-nome">Nome Completo *</label>
+          <input class="form-input" id="u-campo-nome" placeholder="Nome" required>
         </div>
-      </form>
+        <div class="form-group">
+          <label class="form-label" for="u-campo-nivel">Nível *</label>
+          <select class="form-select" id="u-campo-nivel">
+            <option value="operador">Operador</option>
+            <option value="funcionario">Funcionário</option>
+            <option value="gerente">Gerente</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="u-campo-dept">Departamento *</label>
+          <input class="form-input" id="u-campo-dept" placeholder="Ex: Segurança, TI" required>
+        </div>
+        <div class="form-group form-group--full">
+          <label class="form-label" for="u-campo-senha" id="label-senha">Senha *</label>
+          <input class="form-input" id="u-campo-senha" type="password"
+                 placeholder="••••••••" autocomplete="new-password">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="salvarUsuario()">Salvar</button>
+        <button class="btn btn-ghost"   onclick="fecharModal('modal-usuario')">Cancelar</button>
+      </div>
     </div>
   </div>
 
-</div>
+</section>
 
 
 <!-- ══════════════════════════════════════════
      ABA 7 — LOGS (gerente+)
      ══════════════════════════════════════════ -->
-<div class="dash-panel" id="panel-logs">
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<section class="dash-panel" id="panel-logs"
+         role="tabpanel" aria-labelledby="tab-btn-logs" hidden>
+
+  <div class="logs-grid">
 
     <div class="corp-panel">
-      <div class="panel-header"><span class="panel-title">LOGS DE SISTEMA</span></div>
+      <div class="panel-header">
+        <span class="panel-title">LOGS DE SISTEMA</span>
+      </div>
       <div class="corp-table-wrap">
-        <table class="corp-table">
-          <thead><tr><th>Usuário</th><th>IP</th><th>Resultado</th><th>Mensagem</th><th>Data</th></tr></thead>
-          <tbody id="logs-sistema-tbody">
-            <tr><td colspan="5"><div class="empty-state"><span>Carregando...</span></div></td></tr>
+        <table class="corp-table" aria-label="Logs de sistema">
+          <thead>
+            <tr>
+              <th scope="col">Usuário</th>
+              <th scope="col">IP</th>
+              <th scope="col">Resultado</th>
+              <th scope="col">Mensagem</th>
+              <th scope="col">Data</th>
+            </tr>
+          </thead>
+          <tbody id="logs-sistema-tbody" aria-live="polite">
+            <tr><td colspan="5"><div class="empty-state"><span>Carregando…</span></div></td></tr>
           </tbody>
         </table>
       </div>
@@ -578,23 +1076,34 @@
       <div class="panel-header">
         <span class="panel-title">LOGS DE ÁREAS</span>
         <div class="panel-actions">
-          <select class="filter-select" id="log-filter-area-aba" onchange="carregarLogAreaAba()">
+          <select class="filter-select" id="log-filter-area-aba"
+                  aria-label="Filtrar por área"
+                  onchange="carregarLogAreaAba()">
             <option value="">Todas as áreas</option>
           </select>
         </div>
       </div>
       <div class="corp-table-wrap">
-        <table class="corp-table">
-          <thead><tr><th>Usuário</th><th>Área</th><th>Tipo</th><th>Motivo</th><th>Data</th></tr></thead>
-          <tbody id="logs-areas-tbody">
-            <tr><td colspan="5"><div class="empty-state"><span>Carregando...</span></div></td></tr>
+        <table class="corp-table" aria-label="Logs de acesso a áreas">
+          <thead>
+            <tr>
+              <th scope="col">Usuário</th>
+              <th scope="col">Área</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Motivo</th>
+              <th scope="col">Data</th>
+            </tr>
+          </thead>
+          <tbody id="logs-areas-tbody" aria-live="polite">
+            <tr><td colspan="5"><div class="empty-state"><span>Carregando…</span></div></td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
-  </div>
-</div>
+  </div><!-- /logs-grid -->
+
+</section>
 
 {% endblock %}
 
