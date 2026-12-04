@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wayne Enterprises — Demonstração do Sistema de Segurança</title>
+  <meta name="description" content="Demonstração visual do sistema de segurança Wayne Enterprises (TCC em Flask). Sem backend: só para ver como o painel funciona." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Aviso de demonstração -->
+  <div class="demo-banner">
+    Demonstração visual — sem backend. O sistema real roda em Flask (Python + SQLite).
+    <a href="https://github.com/Brayan-Davi-Dias/projeto-wayne" target="_blank" rel="noopener">Ver o código no GitHub</a>
+  </div>
+
+  <!-- ============ TELA DE LOGIN ============ -->
+  <main id="tela-login" class="tela">
+    <div class="login-card">
+      <div class="logo">W</div>
+      <h1>Wayne Enterprises</h1>
+      <p class="sub">Sistema de Segurança — demonstração</p>
+      <p class="instrucao">Escolha um perfil para entrar. Não precisa de senha: é só uma simulação da tela de login.</p>
+
+      <div class="perfis" id="perfis"></div>
+
+      <p class="nota">Projeto demonstrativo e fictício, TCC de Análise e Desenvolvimento de Sistemas. Nenhum dado aqui é real.</p>
+    </div>
+  </main>
+
+  <!-- ============ PAINEL ============ -->
+  <div id="painel" class="painel" hidden>
+    <aside class="sidebar">
+      <div class="sb-logo"><span class="sb-mark">W</span><span>Wayne<br /><small>Enterprises</small></span></div>
+      <nav id="menu">
+        <button data-aba="overview" class="ativo">Overview</button>
+        <button data-aba="cameras">Câmeras</button>
+        <button data-aba="areas">Áreas</button>
+        <button data-aba="recursos">Recursos</button>
+        <button data-aba="usuarios">Usuários</button>
+        <button data-aba="logs">Logs</button>
+      </nav>
+      <div class="sb-user">
+        <strong id="sb-nome">—</strong>
+        <span id="sb-nivel">—</span>
+        <button id="btn-sair" class="btn-sair">Sair</button>
+      </div>
+    </aside>
+
+    <main class="conteudo">
+      <header>
+        <h2 id="titulo-aba">Painel de Controle</h2>
+        <span class="badge-nivel" id="badge-nivel">—</span>
+      </header>
+
+      <section id="aba-overview" class="aba">
+        <div class="metricas" id="metricas"></div>
+        <h3>Alertas ativos</h3>
+        <div class="lista" id="lista-alertas"></div>
+        <h3>Últimos acessos</h3>
+        <div class="lista" id="lista-acessos"></div>
+      </section>
+
+      <section id="aba-cameras" class="aba" hidden>
+        <h3>Câmeras <span class="contagem" id="contagem-cameras"></span></h3>
+        <div class="grade" id="grade-cameras"></div>
+      </section>
+
+      <section id="aba-areas" class="aba" hidden>
+        <h3>Áreas controladas</h3>
+        <div class="grade" id="grade-areas"></div>
+      </section>
+
+      <section id="aba-recursos" class="aba" hidden>
+        <h3>Recursos</h3>
+        <div class="grade" id="grade-recursos"></div>
+      </section>
+
+      <section id="aba-usuarios" class="aba" hidden>
+        <h3>Usuários</h3>
+        <div class="grade" id="grade-usuarios"></div>
+      </section>
+
+      <section id="aba-logs" class="aba" hidden>
+        <h3>Logs de acesso</h3>
+        <div class="lista" id="lista-logs"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

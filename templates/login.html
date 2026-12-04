@@ -21,7 +21,7 @@
         class="corp-logo-img"
         onerror="this.style.display='none'; document.getElementById('corp-logo-fallback').style.display='flex';"
       />
-      <div class="corp-logo-placeholder" id="corp-logo-fallback" style="display:none"></div>
+      <div class="corp-logo-placeholder" id="corp-logo-fallback" style="display:none">W</div>
 
       <div class="corp-brand">
         <span class="cb-name">Wayne Enterprises</span>
@@ -80,5 +80,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='static/js/script.js') }}"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 {% endblock %}

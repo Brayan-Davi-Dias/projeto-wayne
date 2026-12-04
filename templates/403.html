@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Acesso negado — Wayne Enterprises{% endblock %}
+
+{% block content %}
+<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;">
+  <h1 style="font-size:4rem;margin-bottom:8px;">403</h1>
+  <p style="font-size:1.2rem;margin-bottom:8px;">Acesso negado.</p>
+  <p style="max-width:480px;margin-bottom:32px;">Seu nível de acesso não permite abrir esta página. Se você precisa dela para o seu trabalho, fale com um administrador.</p>
+  <p>
+    <a href="/dashboard" style="color:#2d7ef8;">Voltar ao painel</a>
+    &nbsp;·&nbsp;
+    <a href="/" style="color:#2d7ef8;">Ir para o login</a>
+  </p>
+</div>
+{% endblock %}
