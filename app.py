@@ -84,7 +84,12 @@ def close_db(exc: BaseException | None = None) -> None:
 # =============================================================================
 
 def hash_senha(senha: str) -> str:
-    """SHA-256 com salt fixo por instalação (mínimo viável)."""
+    """SHA-256 com salt por instalação (mínimo viável, projeto de estudo).
+
+    ATENÇÃO: o algoritmo foi mantido para não invalidar os hashes já
+    gravados no banco de demonstração. Em produção, use bcrypt ou
+    argon2 com salt aleatório por senha — nunca SHA-256 com salt fixo.
+    """
     salt = os.environ.get("PASSWORD_SALT", "wayne_enterprises_salt_2024")
     return hashlib.sha256(f"{salt}{senha}".encode()).hexdigest()
 
@@ -496,17 +501,34 @@ def _seed_se_vazio(db: sqlite3.Connection) -> None:
     db.commit()
 
 
+def _senha_demo(usuario_id: str, padrao: str) -> str:
+    """Senha de demonstração de um usuário seed.
+
+    Pode ser trocada por variável de ambiente, ex.:
+        WAYNE_SENHA_ADM=uma-senha-forte
+    As senhas padrão são públicas, fictícias e servem só para a
+    demonstração local. Nunca use as senhas padrão em produção.
+    """
+    chave = "WAYNE_SENHA_" + usuario_id.upper().replace("-", "_")
+    return os.environ.get(chave, padrao)
+
+
 def _seed_usuarios(db: sqlite3.Connection) -> None:
+    if not any(k.startswith("WAYNE_SENHA_") for k in os.environ):
+        logger.warning(
+            "Usando senhas de demonstração padrão (públicas). "
+            "Troque com as variáveis WAYNE_SENHA_<USUARIO> antes de expor o app."
+        )
     usuarios = [
-        ("WI-00123", "batman",      "Bruce Wayne",       "admin",       "Diretoria"),
-        ("bruce",    "batman",      "Bruce Wayne",       "admin",       "Diretoria"),
-        ("alfred",   "pennyworth",  "Alfred Pennyworth", "admin",       "Operações"),
-        ("adm",      "adm1234",     "Administrador",     "admin",       "TI"),
-        ("gordon",   "gcpd1234",    "James Gordon",      "gerente",     "Segurança"),
-        ("lucius",   "fox1234",     "Lucius Fox",        "gerente",     "P&D"),
-        ("robin",    "robin123",    "Dick Grayson",      "funcionario", "Operações"),
-        ("barbara",  "oracle123",   "Barbara Gordon",    "funcionario", "TI"),
-        ("seguranca1","seg1234",    "Agente Silva",      "operador",    "Segurança"),
+        ("WI-00123", _senha_demo("WI-00123", "batman"),      "Bruce Wayne",       "admin",       "Diretoria"),
+        ("bruce",    _senha_demo("bruce", "batman"),          "Bruce Wayne",       "admin",       "Diretoria"),
+        ("alfred",   _senha_demo("alfred", "pennyworth"),     "Alfred Pennyworth", "admin",       "Operações"),
+        ("adm",      _senha_demo("adm", "adm1234"),           "Administrador",     "admin",       "TI"),
+        ("gordon",   _senha_demo("gordon", "gcpd1234"),       "James Gordon",      "gerente",     "Segurança"),
+        ("lucius",   _senha_demo("lucius", "fox1234"),        "Lucius Fox",        "gerente",     "P&D"),
+        ("robin",    _senha_demo("robin", "robin123"),        "Dick Grayson",      "funcionario", "Operações"),
+        ("barbara",  _senha_demo("barbara", "oracle123"),     "Barbara Gordon",    "funcionario", "TI"),
+        ("seguranca1", _senha_demo("seguranca1", "seg1234"),  "Agente Silva",      "operador",    "Segurança"),
     ]
     db.executemany(
         "INSERT INTO usuarios (usuario_id, senha_hash, nome, nivel, departamento) VALUES (?,?,?,?,?)",
@@ -1128,8 +1150,23 @@ def api_dashboard_resumo():
 
 
 # =============================================================================
+# SAÚDE DO SERVIÇO
+# =============================================================================
+
+@app.route("/health")
+def health():
+    """Usado pelo Render/host para checar se o app está no ar."""
+    return jsonify({"status": "ok", "servico": "wayne-enterprises"})
+
+
+# =============================================================================
 # INICIALIZAÇÃO
 # =============================================================================
+
+# Inicializa o banco também quando o app é importado (gunicorn/Render),
+# porque o bloco __main__ não roda nesses casos. É idempotente: só cria
+# as tabelas e os dados de demonstração se o banco estiver vazio.
+init_db()
 
 if __name__ == "__main__":
     init_db()
