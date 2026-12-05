@@ -410,6 +410,7 @@ def init_db() -> None:
         db = get_db()
         _criar_tabelas(db)
         _seed_se_vazio(db)
+        _sincronizar_senhas_demo(db)
 
 
 def _criar_tabelas(db: sqlite3.Connection) -> None:
@@ -513,26 +514,52 @@ def _senha_demo(usuario_id: str, padrao: str) -> str:
     return os.environ.get(chave, padrao)
 
 
+# Contas de demonstração (usuario_id, senha padrão, nome, nível, departamento).
+# Lista única usada pelo seed e pela sincronização na inicialização.
+_DEMO_USUARIOS = [
+    ("WI-00123",   "batman",       "Bruce Wayne",       "admin",       "Diretoria"),
+    ("bruce",      "batman",       "Bruce Wayne",       "admin",       "Diretoria"),
+    ("alfred",     "pennyworth",   "Alfred Pennyworth", "admin",       "Operações"),
+    ("adm",        "adm1234",      "Administrador",     "admin",       "TI"),
+    ("gordon",     "gcpd1234",     "James Gordon",      "gerente",     "Segurança"),
+    ("lucius",     "fox1234",      "Lucius Fox",        "gerente",     "P&D"),
+    ("robin",      "robin123",     "Dick Grayson",      "funcionario", "Operações"),
+    ("barbara",    "oracle123",    "Barbara Gordon",    "funcionario", "TI"),
+    ("seguranca1", "seg1234",      "Agente Silva",      "operador",    "Segurança"),
+]
+
+
+def _sincronizar_senhas_demo(db: sqlite3.Connection) -> None:
+    """Garante que as contas de demonstração tenham o hash atual.
+
+    O seed só popula usuários quando a tabela está vazia, então um
+    banco antigo (ex.: o database.db persistente do Render) mantinha
+    hashes gerados com outro salt e o login das contas demo falhava
+    com 401 mesmo após o redeploy do código novo. Na inicialização,
+    o hash de cada conta demo existente é atualizado para
+    hash_senha(_senha_demo(...)) — respeitando WAYNE_SENHA_* quando
+    definidas, senão a senha padrão. Não apaga nem recria nada:
+    só o senha_hash das contas demo é tocado; outros usuários, logs,
+    áreas, recursos e demais dados ficam intactos.
+    """
+    for usuario_id, senha_padrao, *_ in _DEMO_USUARIOS:
+        db.execute(
+            "UPDATE usuarios SET senha_hash = ? WHERE usuario_id = ?",
+            (hash_senha(_senha_demo(usuario_id, senha_padrao)), usuario_id),
+        )
+    db.commit()
+
+
 def _seed_usuarios(db: sqlite3.Connection) -> None:
     if not any(k.startswith("WAYNE_SENHA_") for k in os.environ):
         logger.warning(
             "Usando senhas de demonstração padrão (públicas). "
             "Troque com as variáveis WAYNE_SENHA_<USUARIO> antes de expor o app."
         )
-    usuarios = [
-        ("WI-00123", _senha_demo("WI-00123", "batman"),      "Bruce Wayne",       "admin",       "Diretoria"),
-        ("bruce",    _senha_demo("bruce", "batman"),          "Bruce Wayne",       "admin",       "Diretoria"),
-        ("alfred",   _senha_demo("alfred", "pennyworth"),     "Alfred Pennyworth", "admin",       "Operações"),
-        ("adm",      _senha_demo("adm", "adm1234"),           "Administrador",     "admin",       "TI"),
-        ("gordon",   _senha_demo("gordon", "gcpd1234"),       "James Gordon",      "gerente",     "Segurança"),
-        ("lucius",   _senha_demo("lucius", "fox1234"),        "Lucius Fox",        "gerente",     "P&D"),
-        ("robin",    _senha_demo("robin", "robin123"),        "Dick Grayson",      "funcionario", "Operações"),
-        ("barbara",  _senha_demo("barbara", "oracle123"),     "Barbara Gordon",    "funcionario", "TI"),
-        ("seguranca1", _senha_demo("seguranca1", "seg1234"),  "Agente Silva",      "operador",    "Segurança"),
-    ]
     db.executemany(
         "INSERT INTO usuarios (usuario_id, senha_hash, nome, nivel, departamento) VALUES (?,?,?,?,?)",
-        [(uid, hash_senha(s), n, nv, d) for uid, s, n, nv, d in usuarios],
+        [(uid, hash_senha(_senha_demo(uid, s)), n, nv, d)
+         for uid, s, n, nv, d in _DEMO_USUARIOS],
     )
 
 
@@ -1165,7 +1192,9 @@ def health():
 
 # Inicializa o banco também quando o app é importado (gunicorn/Render),
 # porque o bloco __main__ não roda nesses casos. É idempotente: só cria
-# as tabelas e os dados de demonstração se o banco estiver vazio.
+# as tabelas e os dados de demonstração se o banco estiver vazio, e
+# sincroniza o hash das senhas de demonstração com o código atual
+# (um banco antigo volta a aceitar adm/adm1234 após o redeploy).
 init_db()
 
 if __name__ == "__main__":

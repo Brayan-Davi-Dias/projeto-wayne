@@ -71,6 +71,16 @@ as variáveis `WAYNE_SENHA_<USUARIO>` (ex.: `WAYNE_SENHA_ADM`).
 | barbara | oracle123 | funcionário | Barbara Gordon |
 | seguranca1 | seg1234 | operador | Agente Silva |
 
+Na inicialização, as senhas de demonstração são sincronizadas com
+o código atual: o hash de cada conta demo é atualizado para a senha
+definida por `WAYNE_SENHA_*` (ou a padrão, se não houver variável).
+Por isso, um banco antigo — como o `database.db` persistente do
+Render, criado com outro salt — volta a aceitar `adm` / `adm1234`
+após o redeploy, sem apagar nenhum outro dado. Atenção: se você
+trocar a senha de uma conta demo dentro do app, ela volta para a
+senha de demonstração no próximo reinício; para uma senha
+personalizada permanente, use a variável de ambiente.
+
 ## Segurança — leia antes de expor
 
 Este é um projeto de estudo, não um sistema de produção:
@@ -104,7 +114,12 @@ Em relação ao `projeto-wayne` original no GitHub:
 5. **Dependências com versão fixa**, `.gitignore` (o `database.db`
    não vai mais para o GitHub), `.env.example`, `Procfile` e rota
    `/health`.
-6. Este README.
+6. **Senhas demo sincronizadas na inicialização:** um banco antigo
+   com hashes de outro salt fazia o login falhar com 401 mesmo após
+   o redeploy. Agora o `init_db()` atualiza o hash das contas de
+   demonstração para o hash atual (respeitando `WAYNE_SENHA_*`),
+   sem apagar outros dados.
+7. Este README.
 
 ## O outro repositório (`meu-projeto-final-`)
 
