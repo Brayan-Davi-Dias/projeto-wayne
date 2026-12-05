@@ -472,3 +472,73 @@ html, body {
 .toast-error   .toast-icon { color: var(--red); }
 .toast-warning { border-left: 3px solid var(--gold); }
 .toast-warning .toas
+/* =============================================================================
+   RESPONSIVO — MOBILE (sidebar vira drawer com hambúrguer)
+   Sem isto a sidebar fixa de 220px esmagava o conteúdo no celular.
+   ============================================================================= */
+
+/* --- Tablet (≤1024px) --- */
+@media (max-width: 1024px) {
+  .topbar { padding: 0 16px; }
+  .tb-breadcrumb { display: none; }
+  .page-body { padding: 16px; }
+}
+
+/* --- Mobile grande / tablet (≤900px): sidebar vira drawer --- */
+@media (max-width: 900px) {
+  .sidebar {
+    transform: translateX(-100%);
+    width: 260px;
+    box-shadow: none;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+  }
+  .sidebar-backdrop.open { display: block; }
+  .corp-main { margin-left: 0; }
+  .tb-menu-btn { display: flex; width: 44px; height: 44px; }
+  .tb-left { gap: 8px; }
+}
+
+/* --- Mobile padrão (≤600px) --- */
+@media (max-width: 600px) {
+  .topbar { padding: 0 12px; height: 56px; }
+  .tb-title { font-size: 15px; }
+  .tb-clock { display: none; }
+  .tb-badge { font-size: 9px; padding: 3px 8px; }
+  .page-body { padding: 12px; gap: 12px; }
+
+  /* Busca e filtros ocupam a largura toda */
+  .search-input { width: 100%; }
+  .search-input:focus { width: 100%; }
+  .search-wrap { width: 100%; }
+  .panel-header { padding: 12px; }
+  .panel-actions { width: 100%; }
+  .panel-actions .btn { flex: 1; justify-content: center; min-height: 44px; }
+
+  /* Formulários: 1 coluna, alvos de toque ≥44px */
+  .form-grid.cols-2 { grid-template-columns: 1fr; }
+  .form-group.span-2 { grid-column: 1; }
+  .form-input, .form-select, .form-textarea { padding: 12px; font-size: 16px; }
+  .btn { min-height: 44px; }
+  .btn-icon { width: 44px; height: 44px; }
+
+  /* Modal cabe na tela */
+  .modal-box { max-width: calc(100vw - 24px); padding: 20px 16px; margin: 0 12px; }
+  .modal-box.wide { max-width: calc(100vw - 24px); }
+  .modal-actions { flex-wrap: wrap; }
+  .modal-actions .btn { flex: 1; justify-content: center; }
+
+  /* Câmeras: 1 coluna */
+  .cameras-grid { grid-template-columns: 1fr; }
+  .cam-modal-meta { grid-template-columns: 1fr; }
+
+  /* Toast ocupa a largura da tela */
+  #toast-container { left: 12px; right: 12px; bottom: 12px; }
+  .toast { min-width: 0; width: 100%; max-width: none; }
+
+  /* Cards de resumo */
+  .summary-cards { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .sc-value { font-size: 24px; }
+}

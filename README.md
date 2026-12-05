@@ -128,3 +128,11 @@ templates escrita errada (`templetes/` em vez de `templates/`),
 senha fixa no código (`adm` / `adm1234`), chave secreta fixa e sem
 o template do dashboard. Uma versão limpa dele está na pasta
 `../meu-projeto-final-limpo/`, só como referência.
+
+## Estrutura do repositório (atenção)
+
+O código que roda de verdade está na **raiz** do repositório
+(`app.py`, `static/`, `templates/`). A pasta `app/` aninhada é uma
+cópia antiga e não é usada pelo deploy — não edite só ela achando
+que o site vai mudar. Para mexer no layout ou no CSS, altere os
+arquivos da raiz.

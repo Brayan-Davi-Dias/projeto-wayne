@@ -10,9 +10,10 @@
 }
 
 body {
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
   background-color: #000;
 }
 
@@ -27,15 +28,18 @@ body.state-login {
   display: flex;
   justify-content: center;
   align-items: center;
+  overflow-y: auto;
 }
 
 #screen-login {
   width: 100%;
-  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
   position: relative;
+  padding: 16px 0;
 }
 
 .corp-bg {
@@ -62,8 +66,10 @@ body.state-login {
   left: 50%;
   width: 600px;
   height: 600px;
+  max-width: 100vw;
   background: radial-gradient(circle, rgba(31, 111, 235, 0.15) 0%, transparent 70%);
   transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .corp-wrap {
@@ -112,3 +118,24 @@ body.state-login {
 
 .cp-footer { margin-top: 25px; font-size: 0.75rem; color: #8b949e; display: flex; justify-content: center; gap: 8px; }
 .corp-bottom { text-align: center; font-size: 0.75rem; color: #484f58; }
+/* ==========================================================================
+   RESPONSIVO — LOGIN NO CELULAR
+   Antes: body com overflow:hidden e altura fixa de 100vh cortavam o painel
+   quando o teclado abria ou a tela era baixa; o brilho de 600px estourava
+   a largura e gerava rolagem horizontal.
+   ========================================================================== */
+@media (max-width: 600px) {
+  .corp-wrap { gap: 20px; padding: 12px; }
+  .corp-panel { padding: 22px 18px; }
+  .cp-field input { padding: 13px 15px; font-size: 16px; min-height: 48px; }
+  .cp-btn { min-height: 48px; }
+  .cp-options { flex-wrap: wrap; gap: 10px; }
+  .cb-name { font-size: 1.25rem; letter-spacing: 1px; }
+  .corp-bottom { padding: 0 8px; }
+}
+
+@media (max-width: 380px) {
+  .corp-panel { padding: 18px 14px; }
+  .cb-name { font-size: 1.1rem; }
+  .cp-title { font-size: 1.05rem; }
+}

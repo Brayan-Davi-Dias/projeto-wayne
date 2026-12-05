@@ -13,6 +13,9 @@ function switchTab(id, btn) {
   btn.classList.add('active');
   document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('panel-' + id).classList.add('active');
+  // Mantém o seletor mobile sincronizado com a aba ativa
+  const sel = document.getElementById('dash-tab-select');
+  if (sel) sel.value = id;
 
   if (!_tabsCarregadas[id]) {
     _tabsCarregadas[id] = true;
@@ -31,6 +34,12 @@ function switchTabByName(id) {
   const btn = [...document.querySelectorAll('.dash-tab')]
     .find(b => b.getAttribute('onclick')?.includes(`'${id}'`));
   if (btn) switchTab(id, btn);
+}
+
+// Seletor de abas do mobile (dashboard.html): a função não existia,
+// então trocar de aba pelo <select> não fazia nada.
+function switchTabBySelect(id) {
+  switchTabByName(id);
 }
 
 // ═════════════════════════════════════════════════════════════════════════════

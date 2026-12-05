@@ -50,12 +50,16 @@
     </div>
   </aside>
 
+  <!-- BACKDROP DA SIDEBAR NO MOBILE -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="fecharSidebar()"></div>
+
   <!-- CONTEÚDO PRINCIPAL -->
   <div class="corp-main">
 
     <!-- TOPBAR -->
     <header class="topbar">
       <div class="tb-left">
+        <button class="tb-menu-btn" type="button" aria-label="Abrir menu" onclick="toggleSidebar()">☰</button>
         <h1 class="tb-title">{% block page_title %}{% endblock %}</h1>
         <span class="tb-breadcrumb">{% block page_breadcrumb %}{% endblock %}</span>
       </div>
@@ -99,6 +103,21 @@
     if (el) el.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
   }
   setInterval(tickClock, 1000); tickClock();
+
+  // ── SIDEBAR NO MOBILE (drawer com hambúrguer) ──────────────────────────
+  function toggleSidebar() {
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sidebar-backdrop');
+    const aberto = sb.classList.toggle('open');
+    bd.classList.toggle('open', aberto);
+  }
+  function fecharSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-backdrop').classList.remove('open');
+  }
+  // Fecha o drawer ao tocar num link do menu e com a tecla Esc
+  document.querySelectorAll('.sb-link').forEach(a => a.addEventListener('click', fecharSidebar));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharSidebar(); });
 
   // Sessão
   async function carregarSessao() {

@@ -330,3 +330,27 @@
   .dash-tab   { min-width: calc(50% - 4px); font-size: 10px; }
   .areas-cards-grid { grid-template-columns: 1fr; }
 }
+/* Seletor de abas do mobile: escondido no desktop, vira o menu no celular.
+   Antes ele não tinha CSS nenhum (aparecia sempre) e a função JS dele
+   não existia, então trocar de aba pelo seletor não fazia nada. */
+.dash-tab-select { display: none; }
+
+@media (max-width: 600px) {
+  .dash-tab-select {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    font-family: var(--font-main);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--white);
+    background: var(--panel);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  /* No celular as abas viram o seletor acima */
+  .dash-tabs { display: none; }
+}
