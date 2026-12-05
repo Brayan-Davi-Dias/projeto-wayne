@@ -66,3 +66,17 @@ a { color: var(--azul); }
   #menu { flex-direction: row; flex-wrap: wrap; }
   .sb-user { margin: 0 0 0 auto; border: 0; padding: 0; }
 }
+
+/* Responsivo extra — telas pequenas */
+@media (max-width: 480px) {
+  .conteudo { padding: 16px 12px; }
+  .login-card { padding: 24px 18px; }
+  .tela { padding: 16px; }
+  .perfil { padding: 12px; font-size: .95rem; }
+  .metricas { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  .metrica b { font-size: 1.4rem; }
+  .grade { grid-template-columns: 1fr; }
+  .item { padding: 10px 12px; }
+  .sb-user { margin: 0; border: 0; padding: 0; }
+  .btn-sair { min-height: 44px; padding: 10px 16px; }
+}
